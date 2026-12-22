@@ -1,5 +1,4 @@
-[README.md](https://github.com/user-attachments/files/36693718/README.md)
-# My Downloader — Free Download Manager for Windows
+# My Downloader — *Free Download Manager for Windows*
 
 <p align="center">
  <img width="120" height="120" alt="image" src="https://github.com/user-attachments/assets/25ca723e-a0de-49b3-be7c-2a65dbaa6dd9" />
