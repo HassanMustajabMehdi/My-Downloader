@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://hassanmustajabmehdi.github.io/My-Downloader/sitemap.xml
