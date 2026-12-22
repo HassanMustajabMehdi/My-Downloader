@@ -1,15 +1,17 @@
-[README.md](https://github.com/user-attachments/files/36693245/README.md)
+[README.md](https://github.com/user-attachments/files/36693718/README.md)
 # My Downloader — Free Download Manager for Windows
 
 <p align="center">
-  <img src="screenshots/icon.png" width="120" alt="My Downloader app icon">
+ <img width="120" height="120" alt="image" src="https://github.com/user-attachments/assets/25ca723e-a0de-49b3-be7c-2a65dbaa6dd9" />
+
 </p>
 
 **My Downloader is a free Windows download manager and IDM alternative.** Download YouTube, Facebook, Instagram and TikTok videos, music, apps, ZIP, ISO, PDF and any other file — fast, with pause and resume. No trial, no registration, no activation, no ads. Every feature is free forever.
 
 [![Download My Downloader](https://img.shields.io/badge/Download-My%20Downloader%20for%20Windows-blue?style=for-the-badge)](https://github.com/HassanMustajabMehdi/My-Downloader/releases/latest)
 
-![My Downloader main screen — free download manager for Windows](screenshots/main-screen.png)
+<img width="3180" height="2010" alt="main-screen" src="https://github.com/user-attachments/assets/0531ed01-26ea-4eaf-be9e-d4f29ea08148" />
+
 
 ## Why My Downloader?
 
@@ -81,5 +83,3 @@ My Downloader is an original application. It is not affiliated with Internet Dow
 ## Keywords
 
 free download manager, IDM alternative, Windows downloader, YouTube downloader, Facebook video downloader, Instagram downloader, TikTok downloader, video downloader for PC, fast downloader, pause resume download, browser extension downloader, playlist downloader, MP3 downloader
-<img width="3180" height="2010" alt="main-screen" src="https://github.com/user-attachments/assets/aa5465c5-19d2-43de-8b52-6c6af7ed0219" />
-<img width="1024" height="1024" alt="icon" src="https://github.com/user-attachments/assets/81dd9e25-f7bc-47f5-86de-93c5788c84f7" />
