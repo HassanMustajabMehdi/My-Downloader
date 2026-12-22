@@ -529,7 +529,7 @@ h2{font-size:30px}.steps{padding:26px 22px}
   <p class="sub">Download videos and any file fast. No trial. No registration.</p>
 
   <a class="dl-btn js-dl" href="https://github.com/HassanMustajabMehdi/My-Downloader/releases/latest/download/My.Downloader.1.2.exe"><span class="dl-label">&#11015; Download for Windows</span><span class="dl-spinner" aria-hidden="true"></span></a>
-  <p class="dl-count" id="dlCount" aria-live="polite">&#11015; <span id="dlCountNum">5</span> downloads</p>
+  <p class="dl-count" id="dlCount" aria-live="polite">&#11015; <span id="dlCountNum">0</span> downloads</p>
 
   <div class="pills">
     <span class="pill">100% Free</span>
@@ -1064,7 +1064,10 @@ render();fitPreview();setTimeout(fitPreview,350);
 (function(){
   var DL_URL="https://github.com/HassanMustajabMehdi/My-Downloader/releases/latest/download/My.Downloader.1.2.exe";
   var API="https://api.github.com/repos/HassanMustajabMehdi/My-Downloader/releases";
-  var KEY="md_download_count", HOUR=3600000;
+  var KEY="md_download_count_v2", HOUR=3600000;
+  /* Count starts at 0 from now: GitHub already had 5 downloads, so
+     subtract that baseline and only new downloads make it go up. */
+  var BASELINE=5;
   var countEl=document.getElementById("dlCount"), numEl=document.getElementById("dlCountNum");
   var total=numEl?parseInt(numEl.textContent.replace(/[^0-9]/g,""),10):null, busy=false, frame=null;
   if(isNaN(total)) total=null;
@@ -1087,7 +1090,7 @@ render();fitPreview();setTimeout(fitPreview,350);
         (releases||[]).forEach(function(rel){
           (rel.assets||[]).forEach(function(a){ sum+=(a.download_count||0); });
         });
-        show(sum); saveCache(sum);
+        var shown=Math.max(0,sum-BASELINE); show(shown); saveCache(shown);
       })
       .catch(function(){ if(total===null && countEl) countEl.style.display="none"; });
   }
@@ -1109,7 +1112,16 @@ render();fitPreview();setTimeout(fitPreview,350);
           document.body.appendChild(frame);
         }
         frame.src=DL_URL;
-        if(total!==null){ show(total+1); saveCache(total, cached?cached.t:Date.now()); }
+        /* Count each person/browser only once in the displayed number.
+           GitHub itself counts every download, and exact unique people
+           cannot be known without login; this flag stops repeat clicks
+           from this same browser increasing the displayed count again. */
+        var alreadyCounted=false;
+        try{ alreadyCounted=localStorage.getItem("myDownloaderCounted_v2")==="1"; }catch(e){}
+        if(!alreadyCounted){
+          try{ localStorage.setItem("myDownloaderCounted_v2","1"); }catch(e){}
+          if(total!==null){ show(total+1); saveCache(total, cached?cached.t:Date.now()); }
+        }
         setTimeout(function(){
           btn.classList.remove("loading");
           btn.removeAttribute("aria-busy");
