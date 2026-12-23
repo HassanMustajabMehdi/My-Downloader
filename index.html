@@ -1510,18 +1510,28 @@ render();fitPreview();setTimeout(fitPreview,350);
       }
     })
     .catch(function(){ /* Keep fallback/cached version and download link. */ });
-  var KEY="md_download_count_v4", TTL=300000;
-  /* Show the real GitHub total: every release asset download_count
-     added together, with no baseline subtracted. Current total is
-     3 (V1.2: 1, V1.1: 1, V1.0: 1), so the page shows 3 downloads.
-     Every download counts, including repeat downloads from the
-     same browser, exactly as GitHub counts them. */
-  /* Clear old count caches/flags so a stale subtracted count or a
-     same-browser suppression flag cannot affect the real total. */
+  var KEY="md_download_count_v5", COUNTED_KEY="myDownloaderCounted_v5",
+      EXTRA_KEY="myDownloaderExtraRepeats_v5", TTL=300000;
+  /* Show the real GitHub total (every release asset download_count
+     added together) as the base, but count each person/browser
+     only once: the first Download click in a browser adds +1,
+     repeat clicks in the same browser still download the file
+     but do NOT increase the displayed count. GitHub itself counts
+     every repeat, so this browser's extra repeats are remembered
+     and subtracted from the GitHub total when it is shown. */
+  /* Clear old count caches/flags from earlier versions. */
   try{ localStorage.removeItem("md_download_count_v2"); }catch(e){}
   try{ localStorage.removeItem("md_download_count_v3"); }catch(e){}
+  try{ localStorage.removeItem("md_download_count_v4"); }catch(e){}
   try{ localStorage.removeItem("myDownloaderCounted_v2"); }catch(e){}
   try{ localStorage.removeItem("myDownloaderCounted_v3"); }catch(e){}
+  var extraRepeats=0;
+  try{ extraRepeats=parseInt(localStorage.getItem(EXTRA_KEY)||"0",10)||0; }catch(e){}
+  if(extraRepeats<0) extraRepeats=0;
+  function alreadyCounted(){
+    try{ return localStorage.getItem(COUNTED_KEY)==="1"; }catch(e){ return false; }
+  }
+  function displayFromGitHub(sum){ return Math.max(0,sum-extraRepeats); }
   var pendingTotal=null, pendingUntil=0, fetchBusy=false, retryScheduled=false;
   var countEl=document.getElementById("dlCount"), numEl=document.getElementById("dlCountNum");
   var total=numEl?parseInt(numEl.textContent.replace(/[^0-9]/g,""),10):null, busy=false, frame=null;
@@ -1556,17 +1566,20 @@ render();fitPreview();setTimeout(fitPreview,350);
         (releases||[]).forEach(function(rel){
           (rel.assets||[]).forEach(function(a){ sum+=(a.download_count||0); });
         });
-        /* Reconcile the immediate +1 from a click on this page with
-           GitHub: if GitHub has not counted it yet, keep the local
-           total briefly and check again; once GitHub catches up (or
-           the short window ends), the real GitHub total wins. */
-        if(pendingTotal!==null && sum<pendingTotal && Date.now()<pendingUntil){
+        /* Reconcile the immediate +1 from a first click on this page
+           with GitHub: if GitHub has not counted it yet, keep the
+           local total briefly and check again; once GitHub catches
+           up (or the short window ends), the GitHub total minus
+           this browser's extra repeat downloads wins, so repeats
+           from this browser never raise the displayed count. */
+        var shown=displayFromGitHub(sum);
+        if(pendingTotal!==null && shown<pendingTotal && Date.now()<pendingUntil){
           show(pendingTotal);
           saveCache(pendingTotal,Date.now()-TTL+30000);
           scheduleRetry();
         }else{
           pendingTotal=null; pendingUntil=0;
-          show(sum); saveCache(sum);
+          show(shown); saveCache(shown);
         }
       })
       .catch(function(){
@@ -1595,15 +1608,31 @@ render();fitPreview();setTimeout(fitPreview,350);
           document.body.appendChild(frame);
         }
         frame.src=DL_URL;
-        /* Every download counts, including repeats from this same
-           browser, matching GitHub. Show +1 immediately, then
-           reconcile with the real GitHub total shortly after. */
-        if(total!==null){
-          pendingTotal=total+1;
-          pendingUntil=Date.now()+120000;
-          show(pendingTotal);
-          saveCache(pendingTotal, cached?cached.t:Date.now()-TTL+30000);
-          setTimeout(fetchCount,15000);
+        /* The download always works. Only the first click in this
+           browser counts (+1 shown immediately, then reconciled
+           with the GitHub total). Repeat clicks in the same browser
+           do not increase the displayed count: the extra repeat is
+           remembered and subtracted from the GitHub total, because
+           GitHub counts every repeat download itself. */
+        if(!alreadyCounted()){
+          try{ localStorage.setItem(COUNTED_KEY,"1"); }catch(e){}
+          if(total!==null){
+            pendingTotal=total+1;
+            pendingUntil=Date.now()+120000;
+            show(pendingTotal);
+            saveCache(pendingTotal, cached?cached.t:Date.now()-TTL+30000);
+            setTimeout(fetchCount,15000);
+          }
+        }else{
+          extraRepeats++;
+          try{ localStorage.setItem(EXTRA_KEY,String(extraRepeats)); }catch(e){}
+          if(total!==null){
+            pendingTotal=total;
+            pendingUntil=Date.now()+120000;
+            show(total);
+            saveCache(total, cached?cached.t:Date.now()-TTL+30000);
+            setTimeout(fetchCount,15000);
+          }
         }
         setTimeout(function(){
           btn.classList.remove("loading");
