@@ -623,12 +623,12 @@ footer a.magnet{display:inline-block}
 .nav-rev-panel .rev-name-input,.nav-rev-panel .rev-msg{box-sizing:border-box}
 
 /* Previous-reviews blue ball inside Reviews dropdown */
-.rev-prev-row{display:flex;align-items:center;gap:10px;margin-top:12px}
+.rev-prev-row{display:flex;align-items:center;gap:10px;margin-top:12px;padding:3px 4px;overflow:visible}
 .rev-prev-row .rev-note{flex:1;margin:0}
-.rev-ball{width:28px;height:28px;flex:0 0 28px;border:0;border-radius:50%;cursor:pointer;color:#fff;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 32% 28%,#7fd0ff 0,#1e9bf0 34%,#0057d9 72%,#003fa3 100%);box-shadow:0 6px 16px rgba(0,87,217,.38),inset 0 -3px 7px rgba(0,35,90,.35),inset 0 2px 4px rgba(255,255,255,.45);transition:transform .16s ease,box-shadow .16s ease}
-.rev-ball:hover{transform:scale(1.1)}
+.rev-ball{appearance:none;-webkit-appearance:none;width:28px;height:28px;flex:0 0 28px;box-sizing:border-box;margin:0;padding:0;border:0;outline:none;border-radius:50%;cursor:pointer;background:radial-gradient(circle at 32% 28%,#7fd0ff 0,#1e9bf0 38%,#0057d9 78%,#0047b8 100%);box-shadow:0 3px 8px rgba(0,87,217,.32);transition:transform .16s ease}
+.rev-ball:hover{transform:scale(1.06)}
 .rev-ball:active{transform:scale(.95)}
-.rev-ball:focus-visible{outline:3px solid #7fb3e8;outline-offset:3px}
+.rev-ball:focus{outline:none}.rev-ball:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(0,119,230,.35)}
 .rev-prev-panel{display:none;margin-top:14px;background:#e9f1fa;border:1px solid #d7e6f5;border-radius:16px;padding:14px;max-height:300px;overflow-y:auto;text-align:left}
 .rev-prev-panel.open{display:block;animation:revPrevPop .24s cubic-bezier(.2,1.25,.35,1)}
 @keyframes revPrevPop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
@@ -639,15 +639,19 @@ footer a.magnet{display:inline-block}
 .rev-prev-empty{text-align:center;color:#4a6482;background:#fff;border-radius:14px;padding:20px 14px;font-size:15px}
 @media(prefers-reduced-motion:reduce){.rev-ball{transition:none}.rev-prev-panel.open{animation:none}}
 
-/* Enlarged app preview: first click pops it up, backdrop blur + dim */
+/* Enlarged app preview: click once pops it up; click outside and it disperses, website shows again */
 .mdwrap{cursor:zoom-in}
 .mdwrap.enlarged{position:fixed;z-index:55;max-width:none;margin:0!important;cursor:default;box-shadow:0 30px 80px rgba(0,0,0,.5);animation:mdPopUp .28s cubic-bezier(.2,1.25,.35,1)}
 @keyframes mdPopUp{from{transform:translateY(26px) scale(.96);opacity:.6}to{transform:translateY(0) scale(1);opacity:1}}
-.md-backdrop{position:fixed;inset:0;z-index:54;background:rgba(5,12,22,.45);backdrop-filter:blur(6px) saturate(1.1);-webkit-backdrop-filter:blur(6px) saturate(1.1);display:none}
+.mdwrap.enlarged.dispersing{pointer-events:none;animation:mdDisperse .38s cubic-bezier(.55,0,.85,.36) forwards}
+@keyframes mdDisperse{0%{transform:translateY(0) scale(1);opacity:1;filter:blur(0)}35%{transform:translateY(6px) scale(1.025);opacity:.82;filter:blur(1.5px)}100%{transform:translateY(30px) scale(.82);opacity:0;filter:blur(9px)}}
+.md-backdrop{position:fixed;inset:0;z-index:54;background:rgba(5,12,22,.45);backdrop-filter:blur(6px) saturate(1.1);-webkit-backdrop-filter:blur(6px) saturate(1.1);display:none;cursor:zoom-out}
 .md-backdrop.open{display:block;animation:mdFade .25s ease}
+.md-backdrop.open.dispersing{animation:mdFadeOut .38s ease forwards}
 @keyframes mdFade{from{opacity:0}to{opacity:1}}
+@keyframes mdFadeOut{from{opacity:1}to{opacity:0}}
 body.md-locked{overflow:hidden}
-@media(prefers-reduced-motion:reduce){.mdwrap.enlarged,.md-backdrop.open{animation:none}}
+@media(prefers-reduced-motion:reduce){.mdwrap.enlarged,.mdwrap.enlarged.dispersing,.md-backdrop.open,.md-backdrop.open.dispersing{animation:none}}
 
 /* Format icons: document outline, folded corner, coloured badge below. No transition/animation: prevents blinking between styles. */
 .ficon,.ficon svg,.ficon .badge{transition:none!important;animation:none!important;transform:none!important}
@@ -697,8 +701,8 @@ section>h2,.cta h2{font-size:32px}
 footer{padding:44px 20px 36px;font-size:15px}
 /* Reviews dropdown heading stays stuck inside its panel: no magnetic pop/clipping */
 .nav-rev-panel{width:400px;padding:18px 20px 16px}
-.nav-rev-panel .rev-form{overflow:hidden}
-.nav-rev-panel .rev-form h3{transform:none!important;margin-left:0}
+.nav-rev-panel .rev-form{overflow:visible}
+.nav-rev-panel .rev-form h3{transform:none!important;box-sizing:border-box;margin-left:-8px;padding:2px 0 2px 5px;overflow:visible}
 @media(max-width:900px){#features .grid{--d:104px;--pitch:170px;--half:42.5px;--rowgap:44px}#features .card .ic svg{width:60px;height:60px}}
 @media(max-width:820px){
  .hero{padding:0 16px 96px}
@@ -755,6 +759,81 @@ footer{padding:44px 20px 36px;font-size:15px}
  .brand{margin-right:auto}
  .navlinks{margin-left:auto;justify-content:flex-end}
 }
+
+/* App preview inline display: ~65% size (65% of 1020px design = 663px), centred.
+   Exact layout proportions kept: fitPreview() scales the 1020px design to this width.
+   Click pops it up enlarged (~70% of screen) to interact. z-index keeps it above
+   magnetic-transformed heading/lead so nothing intercepts the click. */
+.mdwrap:not(.enlarged){width:min(663px,65%);max-width:663px;margin-left:auto;margin-right:auto;position:relative;z-index:5;pointer-events:auto;cursor:zoom-in}
+.md-backdrop{pointer-events:none}
+.md-backdrop.open{pointer-events:auto}
+
+/* Website layout scale: 100% -> 90% (widths, fonts, spacing).
+   App preview keeps exact internal proportions; inline width also 90% of before.
+   Enlarged preview pop-up sizing ~70% of screen, centred with clear margin around. */
+section,.cta{max-width:882px}
+section:has(>.mdwrap){max-width:1035px}
+.hero{padding:0 16px 106px}
+.nav{width:calc(100% + 32px);margin:0 -16px;padding:16px 20px}
+.brand{font-size:18px;gap:9px}
+.brand img{width:36px;height:36px;border-radius:9px}
+.navlinks{gap:25px}
+.navlinks a,.nav-ext-btn,.nav-rev-btn{font-size:13.5px}
+.hero-icon{width:146px;height:146px;border-radius:32px;margin:23px auto 5px}
+.hero h1{font-size:50px;margin-top:13px}
+.tagline{font-size:22.5px;margin-top:7px}
+.sub{font-size:16px;margin-top:5px}
+.dl-btn{font-size:16px;padding:14px 32px;margin-top:27px;border-radius:13px}
+.dl-count{font-size:13.5px;margin-top:13px}
+.dl-count + .pills{margin-top:18px}
+.pills{gap:13px;margin-top:31px}
+.pill{font-size:13px;padding:9px 23px;min-width:180px}
+.hero-foot{margin-top:50px;font-size:13.5px}
+section{padding:54px 18px 7px}
+section:has(>.mdwrap){padding-top:47px}
+section>h2,.cta h2{font-size:29px}
+.lead{font-size:14.5px;max-width:612px;margin-top:9px}
+.steps,.faq,.reviews-wrap{max-width:648px}
+.steps{padding:25px 29px;margin-top:31px}
+.steps li{font-size:14px;margin:9px 0}
+.faq{margin-top:31px}
+.faq details{padding:15px 20px}
+.faq summary{font-size:14.5px}
+.faq p{font-size:13.5px}
+.cta{padding:41px 20px;margin:54px auto 0}
+.cta p{font-size:14.5px}
+.reviews-wrap{margin-top:31px;padding:20px 18px 16px}
+#features .grid{--d:101px;--pitch:166px;--half:41.5px;--rowgap:42px;margin-top:32px}
+#features .card .ic svg{width:58px;height:58px}
+footer{padding:40px 18px 32px;font-size:13.5px}
+.nav-rev-panel{width:360px;max-width:calc(100vw - 48px);padding:16px 18px 14px;--nav-ext-shift:-120px}
+.nav-rev-panel .rev-prev-row .rev-note{min-width:0}
+.hero-float{--float-size:83px}
+.hero-float svg{width:50px;height:50px}
+/* Inline main page preview a little bigger, centred. Enlarged pop-up ~70% of screen, centred with clear margin around. */
+.mdwrap:not(.enlarged){width:min(580px,56.9vw);max-width:580px;margin-left:auto;margin-right:auto}
+@media(max-width:1100px){.hero-float{--float-size:65px}.hero-float svg{width:40px;height:40px}}
+@media(max-width:900px){#features .grid{--d:94px;--pitch:153px;--half:38.5px;--rowgap:40px}#features .card .ic svg{width:54px;height:54px}}
+@media(max-width:820px){
+ .hero{padding:0 14px 86px}
+ .nav{width:calc(100% + 28px);margin:0 -14px;padding:13px 14px}
+ .brand{font-size:16px}
+ .navlinks{gap:14px}
+ .navlinks a,.nav-ext-btn,.nav-rev-btn{font-size:12px}
+ .hero-icon{width:106px;height:106px;border-radius:25px;margin-top:18px}
+ .hero h1{font-size:34px}
+ .tagline{font-size:17px}
+ .sub{font-size:14.5px}
+ .dl-btn{font-size:15px;padding:13px 23px;margin-top:23px}
+ .pill{font-size:12px;padding:8px 18px}
+ .hero-foot{margin-top:40px;font-size:13px}
+ section{padding:43px 14px 7px}
+ section>h2,.cta h2{font-size:23px}
+ .lead{font-size:13.5px}
+ .nav-rev-panel{width:min(306px,calc(100vw - 48px));padding:15px 16px 14px}
+}
+@media(max-width:640px){#features .grid{--d:79px;--pitch:130px;--half:32.5px;--rowgap:33px}#features .card .ic svg{width:47px;height:47px}}
+@media(max-width:380px){#features .grid{--d:68px;--pitch:112px;--half:28px;--rowgap:29px}#features .card .ic svg{width:40px;height:40px}}
 </style>
 </head>
 <body>
@@ -1060,7 +1139,7 @@ footer{padding:44px 20px 36px;font-size:15px}
   <div class="steps">
     <ol>
       <li>Click <strong>Download for Windows</strong> above — the latest version downloads directly.</li>
-      <li>Run the downloaded <code class="js-asset-name">My.Downloader.1.2.exe</code> setup file.</li>
+      <li>Run the downloaded <code class="js-asset-name">My.Downloader.exe</code> setup file.</li>
       <li>Choose install folder and options (Desktop, Start Menu, Start with Windows), then click <strong>Install</strong>.</li>
       <li>If Windows shows a SmartScreen message, click <strong>More info &rarr; Run anyway</strong>.</li>
       <li>Open My Downloader, click <strong>Add Link</strong>, paste your link and start downloading.</li>
@@ -1207,7 +1286,7 @@ function updateProgress(){
  $("footFiles").textContent=rows.length+" files";
 }
 function fitPreview(){var w=document.querySelector(".mdwrap"),a=$("mdApp");if(!w||!a)return;var sc;
- if(w.classList.contains("enlarged")){sc=Math.min(1.45,(window.innerWidth*0.85)/1020,(window.innerHeight*0.85)/a.offsetHeight);var W=1020*sc,H=a.offsetHeight*sc;w.style.width=W+"px";w.style.height=H+"px";w.style.left=Math.max(10,(window.innerWidth-W)/2)+"px";w.style.top=Math.max(44,(window.innerHeight-H)/2)+"px";}
+ if(w.classList.contains("enlarged")){sc=Math.min((window.innerWidth*0.70)/1020,(window.innerHeight*0.70)/a.offsetHeight);var W=1020*sc,H=a.offsetHeight*sc;w.style.width=W+"px";w.style.height=H+"px";w.style.left=Math.max(12,(window.innerWidth-W)/2)+"px";w.style.top=Math.max(12,(window.innerHeight-H)/2)+"px";}
  else{sc=Math.min(1,w.clientWidth/1020);w.style.width="";w.style.left="";w.style.top="";w.style.height=(a.offsetHeight*sc)+"px";}
  a.style.transform="scale("+sc+")";}
 window.addEventListener("resize",function(){fitPreview();fitPops()});
@@ -1395,7 +1474,7 @@ render();fitPreview();setTimeout(fitPreview,350);
       document.querySelectorAll(".js-dl").forEach(function(btn){btn.href=url;});
     }
     if(assetName){
-      document.querySelectorAll(".js-asset-name").forEach(function(el){el.textContent=assetName;});
+      document.querySelectorAll(".js-asset-name").forEach(function(el){el.textContent="My.Downloader.exe";});
     }
     var ld=document.getElementById("softwareJsonLd");
     if(ld){
@@ -1740,12 +1819,20 @@ if(g&&g.getAttribute("data-category-id")){
   var panel=document.getElementById('navRevPanel');
   if(!wrap||!btn||!panel) return;
   function clampPanel(){
-    panel.style.setProperty('--nav-ext-shift','0px');
-    var r=panel.getBoundingClientRect();
-    var shift=0;
-    if(r.left<12) shift=12-r.left;
-    else if(r.right>window.innerWidth-12) shift=(window.innerWidth-12)-r.right;
-    panel.style.setProperty('--nav-ext-shift',shift+'px');
+    /* Slide the panel 120px left of centred-under-Reviews so it sits
+       well away from the right edge, then clamp the final position
+       inside the viewport with a 24px margin on both edges so it never
+       touches/connects to either edge. Computed from
+       the button centre + panel width instead of the panel rect, which
+       is mid-transition when this runs and gave a wrong measurement. */
+    var btnRect=btn.getBoundingClientRect();
+    var centre=btnRect.left+btnRect.width/2;
+    var width=panel.offsetWidth;
+    var centredLeft=centre-width/2;
+    var left=centredLeft-120;
+    var maxLeft=Math.max(24,window.innerWidth-24-width);
+    left=Math.min(Math.max(left,24),maxLeft);
+    panel.style.setProperty('--nav-ext-shift',(left-centredLeft)+'px');
   }
   function setOpen(open){
     btn.setAttribute('aria-expanded',open?'true':'false');
@@ -1779,33 +1866,113 @@ if(g&&g.getAttribute("data-category-id")){
 /* First click pops preview up enlarged; then interact inside normally */
 (function(){
  var wrap=document.querySelector(".mdwrap");if(!wrap)return;
+ var app=document.getElementById("mdApp");
  var backdrop=document.createElement("div");backdrop.className="md-backdrop";backdrop.setAttribute("aria-hidden","true");
  document.body.appendChild(backdrop);
- var placeholder=null;
+ var placeholder=null,suppressClickUntil=0,closing=false,closeTimer=null;
+ var reducedMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ function sizeEnlarged(){
+  try{fitPreview();}catch(err){
+   var h=(app&&app.offsetHeight)||640;
+   var sc=Math.min((window.innerWidth*0.70)/1020,(window.innerHeight*0.70)/h);
+   var W=1020*sc,H=h*sc;
+   wrap.style.width=W+"px";wrap.style.height=H+"px";
+   wrap.style.left=Math.max(12,(window.innerWidth-W)/2)+"px";
+   wrap.style.top=Math.max(12,(window.innerHeight-H)/2)+"px";
+   if(app)app.style.transform="scale("+sc+")";
+  }
+ }
  function enlarge(){
-  if(wrap.classList.contains("enlarged"))return;
-  placeholder=document.createElement("div");placeholder.style.height=wrap.offsetHeight+"px";placeholder.style.maxWidth="1020px";placeholder.style.margin="0 auto";
+  if(wrap.classList.contains("enlarged")||closing)return;
+  wrap.classList.remove("dispersing");backdrop.classList.remove("dispersing");
+  suppressClickUntil=Date.now()+500;
+  placeholder=document.createElement("div");
+  placeholder.style.height=wrap.offsetHeight+"px";
+  placeholder.style.width=wrap.offsetWidth+"px";
+  placeholder.style.maxWidth="580px";placeholder.style.margin="0 auto";
   wrap.parentNode.insertBefore(placeholder,wrap);
   backdrop.classList.add("open");
   wrap.classList.add("enlarged");document.body.classList.add("md-locked");
-  fitPreview();requestAnimationFrame(fitPreview);
+  sizeEnlarged();requestAnimationFrame(sizeEnlarged);
+ }
+ function finishShrink(){
+  if(!closing)return;
+  closing=false;
+  if(closeTimer){clearTimeout(closeTimer);closeTimer=null;}
+  wrap.classList.remove("enlarged","dispersing");
+  backdrop.classList.remove("open","dispersing");
+  document.body.classList.remove("md-locked");
+  wrap.style.width="";wrap.style.height="";wrap.style.left="";wrap.style.top="";
+  wrap.style.opacity="";wrap.style.transform="";wrap.style.filter="";
+  if(placeholder){placeholder.remove();placeholder=null;}
+  /* Swallow a stray click released just after the backdrop disappears,
+     so the same outside press cannot reopen the preview or hit the page. */
+  suppressClickUntil=Math.max(suppressClickUntil,Date.now()+120);
+  try{fitPreview();requestAnimationFrame(fitPreview);}catch(err){}
  }
  function shrink(){
-  if(!wrap.classList.contains("enlarged"))return;
+  if(!wrap.classList.contains("enlarged")||closing)return;
+  closing=true;
+  suppressClickUntil=Date.now()+650;
   Array.prototype.forEach.call(wrap.querySelectorAll(".md-pop.open"),function(p){p.classList.remove("open")});
   var menu=document.getElementById("mdMenu");if(menu)menu.classList.remove("open");
-  wrap.classList.remove("enlarged");backdrop.classList.remove("open");
-  document.body.classList.remove("md-locked");
-  if(placeholder){placeholder.remove();placeholder=null;}
-  fitPreview();requestAnimationFrame(fitPreview);
+  /* Disperse: preview fades/scales/blurs away while the blurred backdrop
+     fades out, revealing the website underneath. The backdrop stays in
+     place (clickable) during the animation so no click falls through. */
+  wrap.classList.add("dispersing");
+  backdrop.classList.add("dispersing");
+  if(reducedMotion){finishShrink();return;}
+  closeTimer=setTimeout(finishShrink,420);
  }
+ wrap.addEventListener("animationend",function(e){
+  if(closing&&e.animationName==="mdDisperse")finishShrink();
+ });
+ function tryEnlarge(e){
+  if(wrap.classList.contains("enlarged"))return false;
+  e.preventDefault();e.stopPropagation();enlarge();return true;
+ }
+ /* Pointerdown (mouse + touch) pops it up immediately; the click that follows
+    the opening press is suppressed so it cannot trigger a button inside. */
+ wrap.addEventListener("pointerdown",tryEnlarge,true);
+ document.addEventListener("pointerdown",function(e){
+  var inside=e.target&&e.target.closest&&e.target.closest(".mdwrap");
+  if(inside){tryEnlarge(e);return;}
+  /* Click anywhere outside the enlarged preview (backdrop, nav, or any
+     page element above the backdrop) disperses it reliably. Capture
+     phase + stopPropagation means nothing underneath receives the press.
+     Inner pop-ups live inside .mdwrap, so interacting with them, or
+     clicking their overlay to close just the pop-up, never shrinks. */
+  if(wrap.classList.contains("enlarged")){
+   e.preventDefault();e.stopPropagation();shrink();
+  }
+ },true);
+ document.addEventListener("click",function(e){
+  var inside=e.target&&e.target.closest&&e.target.closest(".mdwrap");
+  if(!inside&&(closing||e.target===backdrop)){
+   e.preventDefault();e.stopPropagation();return;
+  }
+  if(!inside&&wrap.classList.contains("enlarged")){
+   /* Fallback if a click arrives without a pointerdown we handled. */
+   e.preventDefault();e.stopPropagation();shrink();
+  }
+ },true);
  wrap.addEventListener("click",function(e){
-  if(!wrap.classList.contains("enlarged")){e.preventDefault();e.stopPropagation();enlarge();}
+  if(Date.now()<suppressClickUntil){e.preventDefault();e.stopPropagation();return;}
+  tryEnlarge(e);
  },true);
- wrap.addEventListener("contextmenu",function(e){
-  if(!wrap.classList.contains("enlarged")){e.preventDefault();e.stopPropagation();enlarge();}
+ wrap.addEventListener("contextmenu",tryEnlarge,true);
+ document.addEventListener("contextmenu",function(e){
+  var inside=e.target&&e.target.closest&&e.target.closest(".mdwrap");
+  if(!inside&&wrap.classList.contains("enlarged")){
+   e.preventDefault();e.stopPropagation();shrink();
+  }
  },true);
- backdrop.addEventListener("click",shrink);
+ backdrop.addEventListener("pointerdown",function(e){
+  e.preventDefault();e.stopPropagation();shrink();
+ });
+ backdrop.addEventListener("click",function(e){
+  e.preventDefault();e.stopPropagation();shrink();
+ });
  document.addEventListener("keydown",function(e){
   if(e.key!=="Escape"||!wrap.classList.contains("enlarged"))return;
   var open=wrap.querySelectorAll(".md-pop.open");
