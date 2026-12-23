@@ -52,8 +52,6 @@ h1{font-size:72px;line-height:1.05;letter-spacing:-1px;margin-top:18px}
 .dl-btn.loading .dl-water{transform:translate3d(0,0,0);opacity:1;transition:transform 1.7s cubic-bezier(.4,0,.2,1),opacity .25s ease}
 @keyframes dlWaveFlow{from{transform:translate3d(0,0,0)}to{transform:translate3d(-160px,0,0)}}
 @media (prefers-reduced-motion:reduce){.dl-btn .dl-water,.dl-btn.loading .dl-water{transition-duration:.2s}.dl-btn .dl-water::before,.dl-btn .dl-water::after{animation:none}}
-.dl-count{position:relative;z-index:2;margin-top:16px;color:#eaf6ff;font-size:17px;font-weight:700}
-.dl-count + .pills{margin-top:24px}
 
 .pills{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin-top:42px;position:relative;z-index:2}
 .pill{background:rgba(0,63,163,.75);border:1.5px solid rgba(190,225,255,.8);color:#fff;font-weight:700;font-size:17px;padding:12px 34px;border-radius:999px;min-width:230px}
@@ -514,7 +512,7 @@ h2{font-size:30px}.steps{padding:26px 22px}
 .smart-foot .done-full{width:100%;height:44px;margin:0;border-radius:7px;font-size:14px;font-weight:600;background:#2c76c4;border-color:#2c76c4}
 
 /* Best professional font: Plus Jakarta Sans ExtraBold headings, Inter body - website only, app preview untouched. */
-.hero h1,.brand,.navlinks a,.nav-ext-btn,.tagline,.dl-btn,.pill,.dl-count,section>h2,.cta h2,.card h3,.feature-panel h3,.faq summary,.rev-form h3,.rev-average,footer a{
+.hero h1,.brand,.navlinks a,.nav-ext-btn,.tagline,.dl-btn,.pill,section>h2,.cta h2,.card h3,.feature-panel h3,.faq summary,.rev-form h3,.rev-average,footer a{
  font-family:"Plus Jakarta Sans","Inter","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
  font-weight:800;letter-spacing:-.02em;word-spacing:normal;
 }
@@ -524,7 +522,6 @@ h2{font-size:30px}.steps{padding:26px 22px}
 .navlinks a,.nav-ext-btn{font-size:16px;font-weight:700;letter-spacing:-.01em}
 .dl-btn{font-size:20px;line-height:1.15}
 .pill{font-size:15px;font-weight:700;line-height:1.2}
-.dl-count{font-size:16px;font-weight:700}
 section>h2,.cta h2{font-size:38px;line-height:1.15}
 .cta h2{text-shadow:0 3px 14px rgba(0,25,80,.3)}
 .card h3{font-size:17px}
@@ -677,8 +674,6 @@ section:has(>.mdwrap){max-width:1150px}
 .tagline{font-size:25px;margin-top:8px}
 .sub{font-size:18px;margin-top:6px}
 .dl-btn{font-size:18px;padding:15px 36px;margin-top:30px;border-radius:14px}
-.dl-count{font-size:15px;margin-top:14px}
-.dl-count + .pills{margin-top:20px}
 .pills{gap:14px;margin-top:34px}
 .pill{font-size:14px;padding:10px 26px;min-width:200px}
 .hero-foot{margin-top:56px;font-size:15px}
@@ -784,8 +779,6 @@ section:has(>.mdwrap){max-width:1035px}
 .tagline{font-size:22.5px;margin-top:7px}
 .sub{font-size:16px;margin-top:5px}
 .dl-btn{font-size:16px;padding:14px 32px;margin-top:27px;border-radius:13px}
-.dl-count{font-size:13.5px;margin-top:13px}
-.dl-count + .pills{margin-top:18px}
 .pills{gap:13px;margin-top:31px}
 .pill{font-size:13px;padding:9px 23px;min-width:180px}
 .hero-foot{margin-top:50px;font-size:13.5px}
@@ -896,7 +889,6 @@ footer{padding:40px 18px 32px;font-size:13.5px}
   <p class="sub">Download videos and any file fast. No trial. No registration.</p>
 
   <a class="dl-btn js-dl" href="https://github.com/HassanMustajabMehdi/My-Downloader/releases/latest/download/My.Downloader.1.2.exe"><span class="dl-label">&#11015; Download for Windows</span><span class="dl-water" aria-hidden="true"></span></a>
-  <p class="dl-count" id="dlCount" aria-live="polite">&#11015; <span id="dlCountNum">3</span> downloads</p>
 
   <div class="pills">
     <span class="pill">100% Free</span>
@@ -1510,86 +1502,7 @@ render();fitPreview();setTimeout(fitPreview,350);
       }
     })
     .catch(function(){ /* Keep fallback/cached version and download link. */ });
-  var KEY="md_download_count_v5", COUNTED_KEY="myDownloaderCounted_v5",
-      EXTRA_KEY="myDownloaderExtraRepeats_v5", TTL=300000;
-  /* Show the real GitHub total (every release asset download_count
-     added together) as the base, but count each person/browser
-     only once: the first Download click in a browser adds +1,
-     repeat clicks in the same browser still download the file
-     but do NOT increase the displayed count. GitHub itself counts
-     every repeat, so this browser's extra repeats are remembered
-     and subtracted from the GitHub total when it is shown. */
-  /* Clear old count caches/flags from earlier versions. */
-  try{ localStorage.removeItem("md_download_count_v2"); }catch(e){}
-  try{ localStorage.removeItem("md_download_count_v3"); }catch(e){}
-  try{ localStorage.removeItem("md_download_count_v4"); }catch(e){}
-  try{ localStorage.removeItem("myDownloaderCounted_v2"); }catch(e){}
-  try{ localStorage.removeItem("myDownloaderCounted_v3"); }catch(e){}
-  var extraRepeats=0;
-  try{ extraRepeats=parseInt(localStorage.getItem(EXTRA_KEY)||"0",10)||0; }catch(e){}
-  if(extraRepeats<0) extraRepeats=0;
-  function alreadyCounted(){
-    try{ return localStorage.getItem(COUNTED_KEY)==="1"; }catch(e){ return false; }
-  }
-  function displayFromGitHub(sum){ return Math.max(0,sum-extraRepeats); }
-  var pendingTotal=null, pendingUntil=0, fetchBusy=false, retryScheduled=false;
-  var countEl=document.getElementById("dlCount"), numEl=document.getElementById("dlCountNum");
-  var total=numEl?parseInt(numEl.textContent.replace(/[^0-9]/g,""),10):null, busy=false, frame=null;
-  if(isNaN(total)) total=null;
-  function fmt(n){return n.toLocaleString("en-US");}
-  function show(n){ total=n; if(numEl) numEl.textContent=fmt(n); if(countEl) countEl.style.display=""; }
-  function readCache(){
-    try{ var c=JSON.parse(localStorage.getItem(KEY)||"null");
-      if(c && typeof c.n==="number"){
-        if(typeof c.pendingTotal==="number" && c.pendingUntil>Date.now()){
-          pendingTotal=c.pendingTotal; pendingUntil=c.pendingUntil;
-        }
-        show(c.n); return c;
-      } }catch(e){}
-    return null;
-  }
-  function saveCache(n,t){
-    try{ localStorage.setItem(KEY,JSON.stringify({n:n,t:t||Date.now(),pendingTotal:pendingTotal,pendingUntil:pendingUntil})); }catch(e){}
-  }
-  function scheduleRetry(){
-    if(retryScheduled) return;
-    retryScheduled=true;
-    setTimeout(function(){ retryScheduled=false; fetchCount(); },30000);
-  }
-  function fetchCount(){
-    if(fetchBusy) return;
-    fetchBusy=true;
-    fetch(API,{headers:{"Accept":"application/vnd.github+json"}})
-      .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function(releases){
-        var sum=0;
-        (releases||[]).forEach(function(rel){
-          (rel.assets||[]).forEach(function(a){ sum+=(a.download_count||0); });
-        });
-        /* Reconcile the immediate +1 from a first click on this page
-           with GitHub: if GitHub has not counted it yet, keep the
-           local total briefly and check again; once GitHub catches
-           up (or the short window ends), the GitHub total minus
-           this browser's extra repeat downloads wins, so repeats
-           from this browser never raise the displayed count. */
-        var shown=displayFromGitHub(sum);
-        if(pendingTotal!==null && shown<pendingTotal && Date.now()<pendingUntil){
-          show(pendingTotal);
-          saveCache(pendingTotal,Date.now()-TTL+30000);
-          scheduleRetry();
-        }else{
-          pendingTotal=null; pendingUntil=0;
-          show(shown); saveCache(shown);
-        }
-      })
-      .catch(function(){
-        if(pendingTotal!==null && Date.now()<pendingUntil) scheduleRetry();
-        else if(total===null && countEl) countEl.style.display="none";
-      })
-      .then(function(){ fetchBusy=false; });
-  }
-  var cached=readCache();
-  if(!cached || Date.now()-cached.t>=TTL) fetchCount();
+  var busy=false, frame=null;
   document.querySelectorAll(".js-dl").forEach(function(btn){
     btn.addEventListener("click",function(ev){
       ev.preventDefault();
@@ -1608,32 +1521,6 @@ render();fitPreview();setTimeout(fitPreview,350);
           document.body.appendChild(frame);
         }
         frame.src=DL_URL;
-        /* The download always works. Only the first click in this
-           browser counts (+1 shown immediately, then reconciled
-           with the GitHub total). Repeat clicks in the same browser
-           do not increase the displayed count: the extra repeat is
-           remembered and subtracted from the GitHub total, because
-           GitHub counts every repeat download itself. */
-        if(!alreadyCounted()){
-          try{ localStorage.setItem(COUNTED_KEY,"1"); }catch(e){}
-          if(total!==null){
-            pendingTotal=total+1;
-            pendingUntil=Date.now()+120000;
-            show(pendingTotal);
-            saveCache(pendingTotal, cached?cached.t:Date.now()-TTL+30000);
-            setTimeout(fetchCount,15000);
-          }
-        }else{
-          extraRepeats++;
-          try{ localStorage.setItem(EXTRA_KEY,String(extraRepeats)); }catch(e){}
-          if(total!==null){
-            pendingTotal=total;
-            pendingUntil=Date.now()+120000;
-            show(total);
-            saveCache(total, cached?cached.t:Date.now()-TTL+30000);
-            setTimeout(fetchCount,15000);
-          }
-        }
         setTimeout(function(){
           btn.classList.remove("loading");
           setTimeout(function(){
@@ -1724,8 +1611,8 @@ if(g&&g.getAttribute("data-category-id")){
 (function initMagneticMouse(){
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   if(window.matchMedia('(hover: none)').matches || window.matchMedia('(pointer: coarse)').matches) return;
-  var selector='.brand,.navlinks a,.nav-ext-btn,.nav-rev-btn,.hero-icon,.hero h1,.tagline,.sub,.hero-foot,.dl-btn,.pill,.dl-count,section>h2,section>.lead,.card,.steps,.faq details,.cta h2,.cta p,.rev-form h3,.rev-send,footer a';
-  var textSelector='.brand,.navlinks a,.nav-ext-btn,.nav-rev-btn,.hero h1,.tagline,.sub,.hero-foot,.pill,.dl-count,section>h2,section>.lead,.cta h2,.cta p,.rev-form h3,footer a';
+  var selector='.brand,.navlinks a,.nav-ext-btn,.nav-rev-btn,.hero-icon,.hero h1,.tagline,.sub,.hero-foot,.dl-btn,.pill,section>h2,section>.lead,.card,.steps,.faq details,.cta h2,.cta p,.rev-form h3,.rev-send,footer a';
+  var textSelector='.brand,.navlinks a,.nav-ext-btn,.nav-rev-btn,.hero h1,.tagline,.sub,.hero-foot,.pill,section>h2,section>.lead,.cta h2,.cta p,.rev-form h3,footer a';
   var els=Array.prototype.slice.call(document.querySelectorAll(selector)).filter(function(el){return !el.closest('.mdwrap,.nav-ext-panel,.nav-rev-panel');});
   els.forEach(function(el){el.classList.add('magnet');});
   var state=els.map(function(el){return {el:el,text:el.matches(textSelector),x:0,y:0,s:1,tx:0,ty:0,ts:1};});
